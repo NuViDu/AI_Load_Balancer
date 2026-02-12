@@ -1,0 +1,28 @@
+{
+    "strategy": {
+        "mode": "fallback"
+    },
+    "targets": [
+        {
+            "provider": "openrouter",
+            "api_key": "env.OPENROUTER_API_KEY",
+            "override_params": {
+                "model": "google/gemini-2.5-pro"
+            }
+        },
+        {
+            "provider": "openrouter",
+            "api_key": "env.OPENROUTER_API_KEY",
+            "override_params": {
+                "model": "anthropic/claude-3.5-sonnet"
+            }
+        },
+        {
+            "provider": "openrouter",
+            "api_key": "env.OPENROUTER_API_KEY",
+            "override_params": {
+                "model": "google/gemini-2.0-flash-001"
+            }
+        }
+    ]
+}

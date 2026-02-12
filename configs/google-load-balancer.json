@@ -1,0 +1,33 @@
+{
+    "strategy": {
+        "mode": "loadbalance"
+    },
+    "targets": [
+        {
+            "provider": "google",
+            "api_key": "env.GOOGLE_API_KEY_1",
+            "weight": 50,
+            "override_params": {
+                "model": "gemini-flash-latest"
+            }
+        },
+        {
+            "provider": "google",
+            "api_key": "env.GOOGLE_API_KEY_2",
+            "weight": 50,
+            "override_params": {
+                "model": "gemini-flash-latest"
+            }
+        }
+    ],
+    "retry": {
+        "attempts": 3,
+        "on_status_codes": [
+            429,
+            500,
+            502,
+            503,
+            504
+        ]
+    }
+}

@@ -1,0 +1,42 @@
+name: Local Config
+version: 1.0.0
+schema: v1
+
+models:
+  - name: "AI Free"
+    provider: openai
+    model: free
+    apiKey: "managed-by-proxy"
+    apiBase: "http://localhost:9999/v1"
+  - name: "AI Premium"
+    provider: openai
+    model: premium
+    apiKey: "managed-by-proxy"
+    apiBase: "http://localhost:9999/v1"
+  - name: "AI Paid"
+    provider: openai
+    model: paid
+    apiKey: "managed-by-proxy"
+    apiBase: "http://localhost:9999/v1"
+
+tabAutocompleteModel:
+  name: "AI Autocomplete (Free)"
+  provider: openai
+  model: free
+  apiKey: "managed-by-proxy"
+  apiBase: "http://localhost:9999/v1"
+
+# 🧠 This gives the AI "memory" (Ability to search your whole folder)
+embeddingsProvider:
+  provider: free-trial
+  model: all-MiniLM-L6-v2
+
+# 🛠️ This gives the AI "tools" (Ability to read files/terminal)
+context:
+  - provider: file
+  - provider: codebase
+  - provider: terminal
+  - provider: diff
+  - provider: open
+
+allowAnonymousTelemetry: true

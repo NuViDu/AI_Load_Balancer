@@ -1,0 +1,28 @@
+{
+    "strategy": {
+        "mode": "fallback"
+    },
+    "targets": [
+        {
+            "provider": "openai",
+            "api_key": "env.OPENAI_API_KEY_1",
+            "override_params": {
+                "model": "gpt-4o"
+            }
+        },
+        {
+            "provider": "openrouter",
+            "api_key": "env.OPENROUTER_API_KEY",
+            "override_params": {
+                "model": "google/gemini-2.5-pro"
+            }
+        },
+        {
+            "provider": "openrouter",
+            "api_key": "env.OPENROUTER_API_KEY",
+            "override_params": {
+                "model": "google/gemini-2.0-flash-001"
+            }
+        }
+    ]
+}

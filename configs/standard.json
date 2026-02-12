@@ -1,0 +1,28 @@
+{
+    "strategy": {
+        "mode": "fallback"
+    },
+    "targets": [
+        {
+            "provider": "cerebras",
+            "api_key": "env.CEREBRAS_API_KEY",
+            "override_params": {
+                "model": "llama3.1-8b"
+            }
+        },
+        {
+            "provider": "groq",
+            "api_key": "env.GROQ_API_KEY",
+            "override_params": {
+                "model": "llama-3.1-8b-instant"
+            }
+        },
+        {
+            "provider": "google",
+            "api_key": "env.GOOGLE_API_KEY_1",
+            "override_params": {
+                "model": "gemini-1.5-flash-latest"
+            }
+        }
+    ]
+}
