@@ -39,6 +39,11 @@ def get_current_config(tier_name="free"):
     inject_keys(config)
     return config
 
+@app.get("/health")
+async def health_check():
+    """Health check endpoint for Docker and monitoring"""
+    return {"status": "healthy", "service": "ai-proxy"}
+
 @app.api_route("/{path:path}", methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"])
 async def proxy_request(request: Request, path: str):
     start_time = time.time()

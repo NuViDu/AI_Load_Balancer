@@ -26,24 +26,26 @@ Each tier automatically handles failover between multiple providers for maximum 
  ├── proxy/                     # Smart Proxy (Dynamic tier selection)
  │   └── main.py                # Model spoofing & config injection
  ├── scripts/                   # Helper scripts
- │   ├── Test-Gateway.ps1       # Connection test
- │   └── verify_tiers.py        # Tier verification
  ├── vscode/                    # VS Code settings reference
- │   └── continue_config.yaml   # Paste this into VS Code once
  ├── docs/                      # Full documentation
+ ├── docker-compose.yml         # 🐳 One-command startup
+ ├── Dockerfile                 # Container build config
+ ├── requirements.txt           # Python dependencies
  ├── README.md                  # This file
  ├── .env                       # API Keys (GitIgnored)
  └── .gitignore                 # Git exclusions
  ```
 
 ## 📖 Key Documentation
+*   [**Docker Deployment**](docs/docker-deployment.md): Container setup and deployment.
 *   [**Smart Proxy Guide**](docs/smart-proxy.md): How the tier system works.
 *   [**VS Code Integration**](docs/vscode-integration.md): Setup instructions.
 *   [**API Key Management**](docs/api-keys.md): How to add more providers.
 *   [**Adding Models**](docs/adding-models.md): How to customize tiers.
 
 ## ✅ Current Status
-- [x] Portkey-AI Gateway installed and running
+- [x] 🐳 Docker containerization with one-command startup
+- [x] Portkey-AI Gateway integrated
 - [x] AI providers configured (OpenAI, Google, Groq, Cerebras, OpenRouter)
 - [x] 3-tier system with dynamic switching (Free, Premium, Paid)
 - [x] Model spoofing for VS Code compatibility

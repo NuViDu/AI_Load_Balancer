@@ -1,0 +1,44 @@
+services:
+  # Portkey AI Gateway
+  gateway:
+    image: portkeyai/gateway:latest
+    container_name: ai-gateway
+    ports:
+      - "8787:8787"
+    env_file:
+      - .env
+    restart: unless-stopped
+    networks:
+      - ai-network
+    # Health check disabled - container image doesn't include curl/wget
+    # Gateway will be ready when it starts successfully on port 8787
+
+    # Smart Proxy
+  proxy:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-proxy
+    ports:
+      - "9999:9999"
+    env_file:
+      - .env
+    volumes:
+      # Mount configs for hot-reload without restart
+      - ./configs:/app/configs:ro
+    depends_on:
+      gateway:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - ai-network
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9999/health')" ]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+networks:
+  ai-network:
+    driver: bridge
