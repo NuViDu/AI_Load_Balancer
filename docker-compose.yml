@@ -23,6 +23,8 @@ services:
       - "9999:9999"
     env_file:
       - .env
+    environment:
+      - PORTKEY_URL=http://gateway:8787
     volumes:
       # Mount configs for hot-reload without restart
       - ./configs:/app/configs:ro

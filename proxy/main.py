@@ -1,19 +1,27 @@
-# proxy/main.py
 import os
 import json
 import httpx
 import time
+import re
 from fastapi import FastAPI, Request
 from fastapi.responses import StreamingResponse
 from dotenv import load_dotenv
 
+# Load environment once at startup
+load_dotenv()
+
 app = FastAPI()
 
-PORTKEY_URL = "http://localhost:8787"
+PORTKEY_URL = os.getenv("PORTKEY_URL", "http://localhost:8787")
 client = httpx.AsyncClient(base_url=PORTKEY_URL, timeout=None)
 
+# Cache for configurations
+# {tier_name: {"config": dict, "mtime": float}}
+_CONFIG_CACHE = {}
+
 def get_current_config(tier_name="free"):
-    load_dotenv(override=True)
+    global _CONFIG_CACHE
+    
     # Map tier name to config file
     config_file = f"{tier_name}.json"
     config_path = os.path.join(os.path.dirname(__file__), "..", "configs", config_file)
@@ -23,6 +31,12 @@ def get_current_config(tier_name="free"):
         config_path = os.path.join(os.path.dirname(__file__), "..", "configs", "multi-provider-failover.json")
     
     if not os.path.exists(config_path): return {}
+
+    # Check cache
+    mtime = os.path.getmtime(config_path)
+    cached = _CONFIG_CACHE.get(tier_name)
+    if cached and cached["mtime"] == mtime:
+        return cached["config"]
     
     with open(config_path, "r") as f:
         config = json.load(f)
@@ -36,7 +50,11 @@ def get_current_config(tier_name="free"):
                 else: inject_keys(v)
         elif isinstance(obj, list):
             for item in obj: inject_keys(item)
+            
     inject_keys(config)
+    
+    # Update cache
+    _CONFIG_CACHE[tier_name] = {"config": config, "mtime": mtime}
     return config
 
 @app.get("/health")
@@ -81,23 +99,24 @@ async def proxy_request(request: Request, path: str):
 
     async def stream_response():
         chunk_count = 0
+        spoofing_done = False
         try:
             async for chunk in rp_resp.aiter_bytes():
                 chunk_count += 1
                 
                 # Model Spoofing Logic
-                # We catch the first few chunks to replace the model name
-                try:
-                    chunk_str = chunk.decode('utf-8', errors='ignore')
-                    if "data: {" in chunk_str and '"model":' in chunk_str:
-                        # Find the model name in the JSON chunk and replace it
-                        # Simple string replacement for speed in stream
-                        import re
-                        new_chunk_str = re.sub(r'("model":\s*")[^"]+(")', rf'\1{requested_model}\2', chunk_str)
-                        yield new_chunk_str.encode('utf-8')
-                        continue
-                except:
-                    pass
+                # Only attempt spoofing until it's actually done for the first few chunks
+                if not spoofing_done:
+                    try:
+                        chunk_str = chunk.decode('utf-8', errors='ignore')
+                        if "data: {" in chunk_str and '"model":' in chunk_str:
+                            # Use one-time regex replacement
+                            new_chunk_str = re.sub(r'("model":\s*")[^"]+(")', rf'\1{requested_model}\2', chunk_str)
+                            yield new_chunk_str.encode('utf-8')
+                            spoofing_done = True
+                            continue
+                    except:
+                        pass
 
                 yield chunk
         finally:

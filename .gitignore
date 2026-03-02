@@ -3,3 +3,19 @@
 node_modules/
 dist/
 .DS_Store
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# IDEs
+.vscode/
+.idea/
+
+# Local data
+data/
+logs/
+.gemini/
+C:\Users\Admin\.gemini\antigravity\brain\af5f8e12-28e8-42ed-ae50-cbd1ea64edb6\
